@@ -15,17 +15,19 @@ const baseSelect = {
 } as const;
 
 export async function listPegawai(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ) {
   try {
+    const requesterId = req.user!.id;
     const data = await prisma.user.findMany({
       where: { role: "admin" },
       orderBy: { id: "desc" },
       select: baseSelect,
     });
-    return ok(res, data, "Pegawai fetched");
+    const withFlag = data.map((d) => ({ ...d, isSelf: d.id === requesterId }));
+    return ok(res, withFlag, "Pegawai fetched");
   } catch (e) {
     return next(e);
   }

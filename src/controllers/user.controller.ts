@@ -15,16 +15,19 @@ const baseSelect = {
 } as const;
 
 export async function listUsers(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ) {
   try {
+    const requesterId = req.user!.id;
     const users = await prisma.user.findMany({
       orderBy: { id: "desc" },
       select: baseSelect,
     });
-    return ok(res, users, "Users fetched");
+    const withFlag = users.map((u) => ({ ...u, isSelf: u.id === requesterId }));
+
+    return ok(res, withFlag, "Users fetched");
   } catch (err) {
     return next(err);
   }
